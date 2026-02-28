@@ -1,0 +1,37 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:hce_db}
+    username: ${DB_USER:hce_user}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION:3600000}
+
+# CORS Configuration
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+# Fabric Configuration
+fabric:
+  network-config: ${FABRIC_NETWORK_CONFIG:/etc/hce/fabric/connection.json}
+  channel: ${FABRIC_CHANNEL:hce-channel}
+  chaincode: ${FABRIC_CHAINCODE:hce-chaincode}
+  wallet-path: ${FABRIC_WALLET_PATH:/etc/hce/fabric/wallet}
