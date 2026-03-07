@@ -1,5 +1,3 @@
-import json
-
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
@@ -14,7 +12,6 @@ def consultar_bitacora(db: Session, expediente_id: int) -> list[AuditoriaItem]:
     registros = (
         db.query(RegistroCripto)
         .join(NotaMedica, RegistroCripto.id_nota == NotaMedica.id, isouter=True)
-        .join(ProfesionalSalud, RegistroCripto.id_profesional == ProfesionalSalud.id)
         .filter(
             (NotaMedica.id_expediente == expediente_id) |
             (RegistroCripto.tipo_operacion == "ARCO_CANCELACION")
@@ -27,12 +24,13 @@ def consultar_bitacora(db: Session, expediente_id: int) -> list[AuditoriaItem]:
     for r in registros:
         prof = db.query(ProfesionalSalud).filter(ProfesionalSalud.id == r.id_profesional).first()
         result.append(AuditoriaItem(
-            id=r.id,
-            idNota=r.id_nota,
-            profesionalNombre=prof.nombre_completo if prof else "Desconocido",
-            tipoOperacion=r.tipo_operacion,
-            timestamp=r.timestamp,
             txBlockchainId=r.tx_blockchain_id,
+            timestamp=r.timestamp,
+            profesionalNombre=prof.nombre_completo if prof else "Desconocido",
+            profesionalId=r.id_profesional,
+            tipoOperacion=r.tipo_operacion,
+            idNota=r.id_nota,
+            hashNota=r.hash_nota,
         ))
     return result
 
@@ -45,6 +43,9 @@ def verificar_integridad(db: Session, nota_id: int) -> VerificacionResponse:
     ks = get_active_key(db, nota.id_expediente)
     if not ks:
         return VerificacionResponse(
+            idNota=nota_id,
+            hashOnChain=nota.hash_contenido,
+            hashRecalculado=None,
             integridadValidada=False,
             mensaje="Clave destruida (crypto-shredding). No es posible verificar integridad."
         )
@@ -55,16 +56,25 @@ def verificar_integridad(db: Session, nota_id: int) -> VerificacionResponse:
 
         if recalculated == nota.hash_contenido:
             return VerificacionResponse(
+                idNota=nota_id,
+                hashOnChain=nota.hash_contenido,
+                hashRecalculado=recalculated,
                 integridadValidada=True,
                 mensaje="Integridad verificada: el hash recalculado coincide con el almacenado."
             )
         else:
             return VerificacionResponse(
+                idNota=nota_id,
+                hashOnChain=nota.hash_contenido,
+                hashRecalculado=recalculated,
                 integridadValidada=False,
                 mensaje="ALERTA: El hash recalculado NO coincide. Posible alteracion de datos."
             )
     except Exception as e:
         return VerificacionResponse(
+            idNota=nota_id,
+            hashOnChain=nota.hash_contenido,
+            hashRecalculado=None,
             integridadValidada=False,
             mensaje=f"Error al verificar integridad: {str(e)}"
         )

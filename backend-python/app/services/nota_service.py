@@ -28,11 +28,13 @@ def crear_nota(db: Session, data: NotaCreate, profesional_id: int) -> NotaRespon
     indice_cie10 = None
     indice_tipo_nota = compute_blind_index("tipo_nota", data.tipoNota, ks.index_key_encoded)
 
-    contenido = data.contenidoClinico
-    if "padecimiento_actual" in contenido and "observaciones" in contenido["padecimiento_actual"]:
-        pass
-    if "diagnosticos" in contenido and "occidental" in contenido["diagnosticos"]:
-        diags = contenido["diagnosticos"]["occidental"]
+    if data.nombrePaciente:
+        indice_nombre = compute_blind_index("nombre_paciente", data.nombrePaciente, ks.index_key_encoded)
+
+    if data.cie10Principal:
+        indice_cie10 = compute_blind_index("cie10", data.cie10Principal, ks.index_key_encoded)
+    elif "diagnosticos" in data.contenidoClinico and "occidental" in data.contenidoClinico["diagnosticos"]:
+        diags = data.contenidoClinico["diagnosticos"]["occidental"]
         if diags and len(diags) > 0:
             indice_cie10 = compute_blind_index("cie10", diags[0].get("cie10", ""), ks.index_key_encoded)
 

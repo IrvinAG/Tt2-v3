@@ -16,15 +16,22 @@ class LoginResponse(BaseModel):
 
 
 class PacienteCreate(BaseModel):
-    curp: str = Field(..., min_length=18, max_length=18)
+    curp: str = Field(..., max_length=18)
     nombre: str = Field(..., max_length=100)
     apellidoPaterno: str = Field(..., max_length=100)
     apellidoMaterno: Optional[str] = Field(None, max_length=100)
-    fechaNacimiento: date
+    fechaNacimiento: str
     sexo: str = Field(..., max_length=20)
-    domicilio: Optional[str] = Field(None, max_length=255)
-    telefono: Optional[str] = Field(None, max_length=15)
+    domicilio: Optional[str] = Field(None, max_length=300)
+    telefono: Optional[str] = Field(None, max_length=20)
     ocupacion: Optional[str] = Field(None, max_length=100)
+    establecimiento: Optional[str] = Field(None, max_length=200)
+
+
+class PacienteCreateResponse(BaseModel):
+    pacienteId: int
+    expedienteId: int
+    mensaje: str
 
 
 class PacienteResponse(BaseModel):
@@ -46,8 +53,10 @@ class PacienteResponse(BaseModel):
 
 class NotaCreate(BaseModel):
     expedienteId: int
-    tipoNota: str = Field(..., max_length=50)
+    tipoNota: str = Field(..., max_length=100)
     contenidoClinico: dict
+    nombrePaciente: Optional[str] = Field(None, max_length=200)
+    cie10Principal: Optional[str] = Field(None, max_length=20)
 
 
 class NotaResponse(BaseModel):
@@ -80,30 +89,29 @@ class BusquedaRequest(BaseModel):
 
 
 class ConsentimientoCreate(BaseModel):
-    idPaciente: int
+    pacienteId: int
     tipoConsentimiento: str = Field(..., max_length=50)
 
 
 class ConsentimientoResponse(BaseModel):
     id: int
-    idPaciente: int
-    tipoConsentimiento: str
-    fechaHora: datetime
-
-    class Config:
-        from_attributes = True
+    mensaje: str
 
 
 class AuditoriaItem(BaseModel):
-    id: int
-    idNota: Optional[int] = None
-    profesionalNombre: str
-    tipoOperacion: str
-    timestamp: datetime
     txBlockchainId: Optional[str] = None
+    timestamp: datetime
+    profesionalNombre: str
+    profesionalId: Optional[int] = None
+    tipoOperacion: str
+    idNota: Optional[int] = None
+    hashNota: Optional[str] = None
 
 
 class VerificacionResponse(BaseModel):
+    idNota: int
+    hashOnChain: Optional[str] = None
+    hashRecalculado: Optional[str] = None
     integridadValidada: bool
     mensaje: str
 
@@ -111,8 +119,8 @@ class VerificacionResponse(BaseModel):
 class UsuarioCreate(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
     password: str = Field(..., min_length=8, max_length=128)
-    cedulaProfesional: str = Field(..., max_length=20)
-    nombreCompleto: str = Field(..., max_length=150)
+    cedulaProfesional: str = Field(..., max_length=200)
+    nombreCompleto: str = Field(..., max_length=200)
     tipoPersonal: str = Field(..., max_length=50)
     rol: str = Field(..., pattern=r"^(ROLE_MEDICO|ROLE_AUDITOR|ROLE_ADMIN)$")
 

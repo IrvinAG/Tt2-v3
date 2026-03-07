@@ -4,13 +4,13 @@ from sqlalchemy.orm import Session
 from app.config.database import get_db
 from app.config.security import require_role
 from app.models.entities import ProfesionalSalud
-from app.schemas.schemas import PacienteCreate, PacienteResponse
+from app.schemas.schemas import PacienteCreate, PacienteCreateResponse, PacienteResponse
 from app.services.expediente_service import crear_paciente_con_expediente, listar_pacientes, obtener_paciente
 
 router = APIRouter(prefix="/api/pacientes", tags=["Pacientes"])
 
 
-@router.post("", response_model=PacienteResponse)
+@router.post("", response_model=PacienteCreateResponse, status_code=201)
 def create_paciente(
     data: PacienteCreate,
     db: Session = Depends(get_db),
