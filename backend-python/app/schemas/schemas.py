@@ -1,0 +1,129 @@
+from datetime import date, datetime
+from typing import Optional
+from pydantic import BaseModel, Field
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(..., min_length=3, max_length=50)
+    password: str = Field(..., min_length=8, max_length=128)
+
+
+class LoginResponse(BaseModel):
+    token: str
+    rol: str
+    nombreCompleto: str
+    profesionalId: int
+
+
+class PacienteCreate(BaseModel):
+    curp: str = Field(..., min_length=18, max_length=18)
+    nombre: str = Field(..., max_length=100)
+    apellidoPaterno: str = Field(..., max_length=100)
+    apellidoMaterno: Optional[str] = Field(None, max_length=100)
+    fechaNacimiento: date
+    sexo: str = Field(..., max_length=20)
+    domicilio: Optional[str] = Field(None, max_length=255)
+    telefono: Optional[str] = Field(None, max_length=15)
+    ocupacion: Optional[str] = Field(None, max_length=100)
+
+
+class PacienteResponse(BaseModel):
+    id: int
+    curp: str
+    nombre: str
+    apellidoPaterno: str
+    apellidoMaterno: Optional[str] = None
+    fechaNacimiento: date
+    sexo: str
+    domicilio: Optional[str] = None
+    telefono: Optional[str] = None
+    ocupacion: Optional[str] = None
+    expedienteId: Optional[int] = None
+
+    class Config:
+        from_attributes = True
+
+
+class NotaCreate(BaseModel):
+    expedienteId: int
+    tipoNota: str = Field(..., max_length=50)
+    contenidoClinico: dict
+
+
+class NotaResponse(BaseModel):
+    id: int
+    expedienteId: int
+    tipoNota: str
+    fechaHoraRegistro: datetime
+    contenidoClinico: Optional[dict] = None
+    hashContenido: str
+    txBlockchainId: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class NotaListItem(BaseModel):
+    id: int
+    tipoNota: str
+    fechaHoraRegistro: datetime
+    txBlockchainId: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class BusquedaRequest(BaseModel):
+    campo: str
+    termino: str
+    expedienteId: int
+
+
+class ConsentimientoCreate(BaseModel):
+    idPaciente: int
+    tipoConsentimiento: str = Field(..., max_length=50)
+
+
+class ConsentimientoResponse(BaseModel):
+    id: int
+    idPaciente: int
+    tipoConsentimiento: str
+    fechaHora: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class AuditoriaItem(BaseModel):
+    id: int
+    idNota: Optional[int] = None
+    profesionalNombre: str
+    tipoOperacion: str
+    timestamp: datetime
+    txBlockchainId: Optional[str] = None
+
+
+class VerificacionResponse(BaseModel):
+    integridadValidada: bool
+    mensaje: str
+
+
+class UsuarioCreate(BaseModel):
+    username: str = Field(..., min_length=3, max_length=50)
+    password: str = Field(..., min_length=8, max_length=128)
+    cedulaProfesional: str = Field(..., max_length=20)
+    nombreCompleto: str = Field(..., max_length=150)
+    tipoPersonal: str = Field(..., max_length=50)
+    rol: str = Field(..., pattern=r"^(ROLE_MEDICO|ROLE_AUDITOR|ROLE_ADMIN)$")
+
+
+class UsuarioResponse(BaseModel):
+    id: int
+    username: str
+    cedulaProfesional: str
+    nombreCompleto: str
+    tipoPersonal: str
+    rol: str
+
+    class Config:
+        from_attributes = True
